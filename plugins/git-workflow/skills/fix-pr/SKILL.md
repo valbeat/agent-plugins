@@ -180,11 +180,14 @@ CI失敗、マージコンフリクト、レビューコメント（人間・Cop
     git commit -m "fix: resolve issues for PR #<pr-number>"
     ```
 
-10. **プッシュして CI を監視する**
+10. **プッシュして CI の完了を待つ**
     ```bash
     git push
-    gh pr checks <pr-number> --watch
+    gh event listen --resource <pr-url> --event com.github.pull_request.check_suite.status.changed.v1 --timeout 10m
     ```
+    - ユーザーの共通の指示に待ち方の決まりがあれば、それに従う
+    - `gh event listen` はバックグラウンドで動かす。知らせは check suite ごとに届き、待ち始める前の分は届かない。待ち始めた直後と終了するたびに `gh pr checks <pr-number>` を読み、残りがあればもう一度待つ
+    - `gh event listen` が使えないとき（gh が 2.105.0 未満、プレビューに未登録など）と、残りが commit status だけのときは、`gh pr checks <pr-number> --watch` で待つ
 
 11. **すべての問題が解決したことを検証する**
     ```bash
@@ -237,7 +240,6 @@ CI失敗、マージコンフリクト、レビューコメント（人間・Cop
 ## 注意事項
 
 - PR ブランチへの直接コミットは、PR 作成者の設定によっては制限される場合がある。その場合は新しいブランチを作成し、別の PR を開く。
-- `--watch` オプションで CI の進行状況をリアルタイムに監視できる。
 - 変更をプッシュする前に、必ずすべてのローカルチェックを通過させる。
 - Copilot のレビューコメントは人間のレビューと同じ優先度で扱う — 妥当なものは修正を実装し、対応内容を説明して返信する。
 - スレッドを解決する際は、レビュアーが対応内容を確認できるよう、解決する前に必ず返信すること。
